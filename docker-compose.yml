@@ -1,0 +1,71 @@
+services:
+  auth-db:
+    image: postgres:16
+    restart: always
+    environment:
+      POSTGRES_USER: authuser
+      POSTGRES_PASSWORD: authpass
+      POSTGRES_DB: authdb
+    ports:
+      - "5000:5432"
+    volumes:
+      - auth_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U authuser -d authdb"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  catalog-db:
+    image: postgres:16
+    restart: always
+    environment:
+      POSTGRES_USER: cataloguser
+      POSTGRES_PASSWORD: catalogpass
+      POSTGRES_DB: catalogdb
+    ports:
+      - "5001:5432"
+    volumes:
+      - catalog_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cataloguser -d catalogdb"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  auth-service:
+    build:
+      context: ./auth-service
+      dockerfile: Dockerfile
+    ports:
+      - "8001:8000"
+    environment:
+      - DATABASE_URL=postgres://authuser:authpass@auth-db:5432/authdb
+      - JWT_SECRET=dev-secret-change-in-prod
+      - DEBUG=False
+      - ALLOWED_HOSTS=*
+    depends_on:
+      auth-db:
+        condition: service_healthy
+
+  catalog-service:
+    build:
+      context: ./catalog-service
+      dockerfile: Dockerfile
+    ports:
+      - "8002:8000"
+    environment:
+      - DATABASE_URL=postgres://cataloguser:catalogpass@catalog-db:5432/catalogdb
+      - JWT_SECRET=dev-secret-change-in-prod
+      - AUTH_SERVICE_URL=http://auth-service:8000
+      - DEBUG=False
+      - ALLOWED_HOSTS=*
+    depends_on:
+      catalog-db:
+        condition: service_healthy
+      auth-service:
+        condition: service_started
+
+volumes:
+  auth_data:
+  catalog_data:

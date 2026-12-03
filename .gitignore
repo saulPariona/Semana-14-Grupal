@@ -1,0 +1,38 @@
+# Entornos virtuales Python (uno por microservicio)
+*venv/
+*.venv/
+*env/
+
+# Bytecode / cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Config sensible / local
+.env
+*.env.local
+
+# DB local de desarrollo (no usamos sqlite en runtime, pero por si acaso)
+db.sqlite3
+db.sqlite3-journal
+
+# Archivos estaticos generados por Django
+staticfiles/
+static_root/
+
+# Logs
+*.log
+
+# Config local de Claude Code (permisos/rutas de la maquina de cada dev)
+.claude/settings.local.json
+
+# Editores / SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Empaquetado Python
+*.egg-info/
+build/
+dist/
