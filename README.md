@@ -193,9 +193,3 @@ interrupciones, la aplicación también debe cerrar de forma ordenada: recibir
 SIGTERM, terminar las conexiones activas y luego finalizar antes de eliminar
 el pod anterior.
 
-## Capturas de pantalla
-
-Consulta [`docs/screenshots/`](docs/screenshots/). Las capturas se agregarán
-cuando el equipo complete el despliegue en Minikube/k3s; se incluirán vistas
-de `kubectl get pods/svc/ingress`, registros, escalado y una respuesta con un
-JWT válido.
